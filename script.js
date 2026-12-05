@@ -4,12 +4,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const navMenu = document.getElementById("navMenu");
   const navLinks = document.querySelectorAll(".nav-link");
   const sections = document.querySelectorAll("main section[id]");
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const galleryCards = document.querySelectorAll(".gallery-card");
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxTitle = document.getElementById("lightboxTitle");
+  const lightboxDesc = document.getElementById("lightboxDesc");
+  const lightboxClose = document.getElementById("lightboxClose");
   const bookingForm = document.getElementById("bookingForm");
   const yearEl = document.getElementById("year");
 
   // Tahun otomatis di footer
   if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
+    yearEl.textContent = String(new Date().getFullYear());
   }
 
   // Toggle menu mobile
@@ -19,7 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
       navToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    // Tutup menu saat link diklik
     navLinks.forEach((link) => {
       link.addEventListener("click", () => {
         navMenu.classList.remove("open");
@@ -39,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const sectionTop = section.offsetTop - 110;
       const sectionHeight = section.offsetHeight;
       if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-        currentSectionId = section.getAttribute("id");
+        currentSectionId = section.getAttribute("id") || "";
       }
     });
 
@@ -49,7 +55,67 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Validasi form & kirim pesan ke WhatsApp
+  // Filter kategori galeri
+  if (filterButtons.length > 0 && galleryCards.length > 0) {
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedFilter = btn.getAttribute("data-filter");
+
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        galleryCards.forEach((card) => {
+          const category = card.getAttribute("data-category");
+          const shouldShow = selectedFilter === "all" || category === selectedFilter;
+          card.classList.toggle("hidden", !shouldShow);
+        });
+      });
+    });
+  }
+
+  // Lightbox pratinjau gambar galeri
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+  };
+
+  if (lightbox && lightboxImg && lightboxTitle && lightboxDesc) {
+    galleryCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const img = card.querySelector("img");
+        const title = card.querySelector("h3");
+        const desc = card.querySelector(".gallery-caption p");
+        if (!img) return;
+
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightboxTitle.textContent = title ? title.textContent : "";
+        lightboxDesc.textContent = desc ? desc.textContent : "";
+
+        lightbox.classList.add("open");
+        lightbox.setAttribute("aria-hidden", "false");
+      });
+    });
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    if (lightboxClose) {
+      lightboxClose.addEventListener("click", closeLightbox);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
+  }
+
+  // Validasi form & kirim permintaan ke WhatsApp
   if (bookingForm) {
     bookingForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -65,7 +131,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const catatanError = document.getElementById("catatanError");
       const feedbackEl = document.getElementById("formFeedback");
 
-      // Reset pesan error
       namaError.textContent = "";
       teleponError.textContent = "";
       layananError.textContent = "";
@@ -91,12 +156,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (!layanan) {
-        layananError.textContent = "Silakan pilih jenis layanan.";
+        layananError.textContent = "Silakan pilih jenis produk atau layanan.";
         isValid = false;
       }
 
       if (catatan.length < 5) {
-        catatanError.textContent = "Mohon tuliskan keluhan atau alamat singkat.";
+        catatanError.textContent = "Mohon tuliskan perkiraan ukuran, model, atau lokasi.";
         isValid = false;
       }
 
@@ -105,11 +170,11 @@ document.addEventListener("DOMContentLoaded", () => {
       // Ganti nomor WhatsApp tujuan di bawah ini sesuai nomor resmi Fawaz Teknik
       const waNumber = "6281234567890";
       const message = [
-        "Halo Fawaz Teknik, saya ingin mengajukan permintaan layanan:",
+        "Halo Fawaz Teknik, saya ingin menanyakan penawaran/pemasangan:",
         `• Nama: ${nama}`,
         `• No. WA: ${telepon}`,
-        `• Layanan: ${layanan}`,
-        `• Detail/Alamat: ${catatan}`,
+        `• Produk/Layanan: ${layanan}`,
+        `• Detail/Ukuran/Lokasi: ${catatan}`,
       ].join("\n");
 
       const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
