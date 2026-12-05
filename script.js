@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!isValid) return;
 
       // Ganti nomor WhatsApp tujuan di bawah ini sesuai nomor resmi Fawaz Teknik
-      const waNumber = "6281234567890";
+      const waNumber = "6289609065085";
       const message = [
         "Halo Fawaz Teknik, saya ingin menanyakan penawaran/pemasangan:",
         `• Nama: ${nama}`,
